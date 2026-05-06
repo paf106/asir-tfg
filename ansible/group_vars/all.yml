@@ -1,0 +1,12 @@
+domain_name: pabloavila.dev
+letsencrypt_email: CHANGE_ME_EMAIL
+
+kubeconfig_remote_path: /tmp/asir-tfg-kubeconfig.yaml
+kubeconfig_local_path: ./kubeconfig.yaml
+
+db_name: app_db
+db_username: app_user
+db_password: app_password
+
+api_image: pablosla/api-test:v1.1.0
+web_image: pablosla/web-test:v1.0.1

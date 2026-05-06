@@ -1,0 +1,72 @@
+- name: Deploy Kubernetes platform with Helm and manifests
+  hosts: vps
+  become: true
+  vars:
+    project_root: "{{ playbook_dir }}/../.."
+    kubeconfig_path: "{{ kubeconfig_remote_path }}"
+    remote_project_path: /tmp/asir-tfg
+  tasks:
+    - name: Copy Kubernetes manifests to VPS
+      ansible.builtin.copy:
+        src: "{{ project_root }}/kubernetes/"
+        dest: "{{ remote_project_path }}/kubernetes/"
+        mode: preserve
+
+    - name: Render Let's Encrypt email in Traefik values
+      ansible.builtin.replace:
+        path: "{{ remote_project_path }}/kubernetes/traefik/values.yaml"
+        regexp: CHANGE_ME_EMAIL
+        replace: "{{ letsencrypt_email }}"
+
+    - name: Apply namespaces
+      kubernetes.core.k8s:
+        state: present
+        src: "{{ remote_project_path }}/kubernetes/namespaces/namespaces.yaml"
+      environment:
+        KUBECONFIG: "{{ kubeconfig_path }}"
+
+    - name: Add Helm repositories
+      kubernetes.core.helm_repository:
+        name: "{{ item.name }}"
+        repo_url: "{{ item.url }}"
+      loop:
+        - name: traefik
+          url: https://traefik.github.io/charts
+        - name: prometheus-community
+          url: https://prometheus-community.github.io/helm-charts
+      environment:
+        KUBECONFIG: "{{ kubeconfig_path }}"
+
+    - name: Deploy Traefik with Helm
+      kubernetes.core.helm:
+        name: traefik
+        chart_ref: traefik/traefik
+        release_namespace: ingress
+        create_namespace: false
+        values_files:
+          - "{{ remote_project_path }}/kubernetes/traefik/values.yaml"
+      environment:
+        KUBECONFIG: "{{ kubeconfig_path }}"
+
+    - name: Apply Kubernetes manifests
+      kubernetes.core.k8s:
+        state: present
+        src: "{{ item }}"
+      loop:
+        - "{{ remote_project_path }}/kubernetes/postgres/postgres.yaml"
+        - "{{ remote_project_path }}/kubernetes/api/api.yaml"
+        - "{{ remote_project_path }}/kubernetes/web/web.yaml"
+        - "{{ remote_project_path }}/kubernetes/autoscaling/api-hpa.yaml"
+      environment:
+        KUBECONFIG: "{{ kubeconfig_path }}"
+
+    - name: Deploy Prometheus and Grafana
+      kubernetes.core.helm:
+        name: monitoring
+        chart_ref: prometheus-community/kube-prometheus-stack
+        release_namespace: monitoring
+        create_namespace: false
+        values_files:
+          - "{{ remote_project_path }}/kubernetes/monitoring/values.yaml"
+      environment:
+        KUBECONFIG: "{{ kubeconfig_path }}"

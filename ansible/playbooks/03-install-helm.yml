@@ -1,0 +1,20 @@
+- name: Install Helm and kubectl on VPS
+  hosts: vps
+  become: true
+  tasks:
+    - name: Install Helm
+      ansible.builtin.shell: |
+        curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+      args:
+        creates: /usr/local/bin/helm
+
+    - name: Install kubectl
+      ansible.builtin.get_url:
+        url: https://dl.k8s.io/release/v1.30.0/bin/linux/amd64/kubectl
+        dest: /usr/local/bin/kubectl
+        mode: "0755"
+
+    - name: Install Kubernetes Python library for Ansible modules
+      ansible.builtin.pip:
+        name: kubernetes
+        break_system_packages: true
