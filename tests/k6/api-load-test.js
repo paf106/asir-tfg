@@ -14,10 +14,10 @@ export const options = {
   },
 };
 
-const BASE_URL = __ENV.BASE_URL || 'https://api.pabloavila.dev';
+const BASE_URL = 'https://api.pabloavila.dev/api/v1';
 
 export default function () {
-  const response = http.get(`${BASE_URL}/`);
+  const response = http.get(`${BASE_URL}/products`);
 
   check(response, {
     'status is 2xx or 3xx': (res) => res.status >= 200 && res.status < 400,
