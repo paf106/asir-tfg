@@ -15,6 +15,6 @@
         mode: "0755"
 
     - name: Install Kubernetes Python library for Ansible modules
-      ansible.builtin.pip:
-        name: kubernetes
-        break_system_packages: true
+      ansible.builtin.apt:
+        name: python3-kubernetes
+        state: present
