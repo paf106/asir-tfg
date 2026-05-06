@@ -8,20 +8,16 @@ ports:
     expose:
       default: true
     exposedPort: 80
-    redirections:
-      entryPoint:
-        to: websecure
-        scheme: https
-        permanent: true
   websecure:
     port: 443
     expose:
       default: true
     exposedPort: 443
-    tls:
-      enabled: true
 
 additionalArguments:
+  - --entrypoints.web.http.redirections.entrypoint.to=websecure
+  - --entrypoints.web.http.redirections.entrypoint.scheme=https
+  - --entrypoints.web.http.redirections.entrypoint.permanent=true
   - --certificatesresolvers.letsencrypt.acme.email=CHANGE_ME_EMAIL
   - --certificatesresolvers.letsencrypt.acme.storage=/data/acme.json
   - --certificatesresolvers.letsencrypt.acme.httpchallenge=true
