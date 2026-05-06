@@ -9,4 +9,4 @@ db_username: app_user
 db_password: app_password
 
 api_image: pablosla/api-test:v1.1.0
-web_image: pablosla/web-test:v1.0.1
+web_image: pablosla/web-test:v1.0.2
