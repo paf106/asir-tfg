@@ -8,6 +8,8 @@ stringData:
   DB_NAME: app_db
   DB_USERNAME: app_user
   DB_PASSWORD: app_password
+  SPRING_PROFILES_ACTIVE: dev
+  JWT_SECRET: app_jwt_secret_for_tfg_0123456789abcdef0123456789abcdef
 ---
 apiVersion: apps/v1
 kind: Deployment
