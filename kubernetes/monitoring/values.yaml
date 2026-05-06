@@ -1,6 +1,12 @@
 grafana:
   enabled: true
   adminPassword: app_password
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: monitoring
   ingress:
     enabled: true
     ingressClassName: traefik

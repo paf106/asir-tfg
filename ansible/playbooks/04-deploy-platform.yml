@@ -70,3 +70,13 @@
           - "{{ remote_project_path }}/kubernetes/monitoring/values.yaml"
       environment:
         KUBECONFIG: "{{ kubeconfig_path }}"
+
+    - name: Apply monitoring resources
+      kubernetes.core.k8s:
+        state: present
+        src: "{{ item }}"
+      loop:
+        - "{{ remote_project_path }}/kubernetes/monitoring/api-servicemonitor.yaml"
+        - "{{ remote_project_path }}/kubernetes/monitoring/grafana-dashboards.yaml"
+      environment:
+        KUBECONFIG: "{{ kubeconfig_path }}"
