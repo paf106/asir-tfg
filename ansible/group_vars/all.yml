@@ -1,5 +1,5 @@
 domain_name: pabloavila.dev
-letsencrypt_email: CHANGE_ME_EMAIL
+letsencrypt_email: pabloavila106@gmail.com
 
 kubeconfig_remote_path: /tmp/asir-tfg-kubeconfig.yaml
 kubeconfig_local_path: ./kubeconfig.yaml
