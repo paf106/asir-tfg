@@ -1,0 +1,86 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-seed-data
+  namespace: database
+data:
+  seed.sql: |-
+    TRUNCATE TABLE products, categories RESTART IDENTITY CASCADE;
+
+    INSERT INTO categories (id, name, description) VALUES
+      (1, 'Portatiles', 'Ordenadores portatiles para trabajo, estudio y gaming'),
+      (2, 'Sobremesa', 'Equipos de escritorio y estaciones de trabajo'),
+      (3, 'Perifericos', 'Ratones, teclados, auriculares y accesorios'),
+      (4, 'Monitores', 'Pantallas para productividad, diseno y gaming'),
+      (5, 'Almacenamiento', 'Discos SSD, HDD y almacenamiento externo'),
+      (6, 'Redes', 'Routers, switches y dispositivos de conectividad');
+
+    INSERT INTO products (name, description, price, category_id) VALUES
+      ('Lenovo ThinkPad E16', 'Portatil profesional con 16GB RAM y SSD NVMe de 512GB', 899.99, 1),
+      ('ASUS TUF Gaming F15', 'Portatil gaming con GPU dedicada y pantalla 144Hz', 1199.99, 1),
+      ('MacBook Air M3', 'Portatil ligero para productividad y movilidad', 1299.99, 1),
+      ('HP ProBook 450', 'Portatil empresarial equilibrado para oficina', 749.99, 1),
+      ('Acer Aspire 5', 'Portatil economico para estudiantes y uso diario', 529.99, 1),
+      ('Dell XPS 13', 'Ultrabook premium con pantalla de alta resolucion', 1399.99, 1),
+
+      ('PC Gaming Ryzen 7', 'Equipo gaming con Ryzen 7, 32GB RAM y RTX dedicada', 1599.99, 2),
+      ('Workstation i7 Pro', 'Estacion de trabajo para virtualizacion y desarrollo', 1299.99, 2),
+      ('Mini PC Intel NUC', 'Mini ordenador compacto de bajo consumo', 449.99, 2),
+      ('PC Oficina Basic', 'Equipo de sobremesa para tareas administrativas', 399.99, 2),
+      ('Workstation Render Pro', 'Equipo orientado a renderizado y cargas intensivas', 2199.99, 2),
+
+      ('Logitech MX Master 3S', 'Raton ergonomico inalambrico para productividad', 99.99, 3),
+      ('Keychron K2', 'Teclado mecanico compacto Bluetooth', 89.99, 3),
+      ('SteelSeries QcK XL', 'Alfombrilla gaming de gran formato', 24.99, 3),
+      ('Logitech C920', 'Webcam Full HD para videollamadas y streaming', 79.99, 3),
+      ('HyperX Cloud II', 'Auriculares gaming con microfono y sonido envolvente', 84.99, 3),
+      ('Dock USB-C 8 en 1', 'Docking station con HDMI, USB y Ethernet', 59.99, 3),
+
+      ('LG UltraGear 27', 'Monitor gaming 27 pulgadas 144Hz', 249.99, 4),
+      ('Dell UltraSharp 27', 'Monitor profesional QHD para productividad', 379.99, 4),
+      ('Samsung Odyssey G5', 'Monitor curvo gaming 32 pulgadas', 329.99, 4),
+      ('BenQ PD2705Q', 'Monitor para diseno con buena precision de color', 399.99, 4),
+      ('AOC 24B2XH', 'Monitor Full HD economico de 24 pulgadas', 129.99, 4),
+
+      ('Samsung 990 EVO 1TB', 'SSD NVMe de alto rendimiento para sistema y juegos', 109.99, 5),
+      ('Crucial MX500 1TB', 'SSD SATA fiable para ampliar almacenamiento', 79.99, 5),
+      ('WD Blue 2TB', 'Disco duro mecanico para copias y datos', 64.99, 5),
+      ('Seagate Expansion 4TB', 'Disco externo USB para backups', 119.99, 5),
+      ('Kingston DataTraveler 128GB', 'Memoria USB 3.2 compacta', 14.99, 5),
+
+      ('Ubiquiti UniFi U6+', 'Punto de acceso WiFi 6 para redes profesionales', 129.99, 6),
+      ('TP-Link Archer AX55', 'Router WiFi 6 domestico de alto rendimiento', 89.99, 6),
+      ('MikroTik hEX S', 'Router compacto avanzado para laboratorio y pequenas redes', 69.99, 6),
+      ('TP-Link TL-SG108', 'Switch gigabit no gestionado de 8 puertos', 24.99, 6),
+      ('Cable Ethernet Cat6 10m', 'Cable de red Cat6 para conexiones gigabit', 9.99, 6);
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: postgres-seed-data
+  namespace: database
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: seed
+          image: postgres:18.3
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
+          command:
+            - sh
+            - -c
+            - psql -h postgres.database.svc.cluster.local -U app_user -d app_db -v ON_ERROR_STOP=1 -f /seed/seed.sql
+          volumeMounts:
+            - name: seed-data
+              mountPath: /seed
+      volumes:
+        - name: seed-data
+          configMap:
+            name: postgres-seed-data
