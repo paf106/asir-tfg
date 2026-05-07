@@ -30,7 +30,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: pablosla/api-test:v1.1.0
+          image: pablosla/api-test:v1.1.2
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
